@@ -2,9 +2,9 @@
     $ErrorActionPreference = 'Stop'
     $ProgressPreference = 'SilentlyContinue'
 
-    $versao = '0.4.1'
+    $versao = '0.4.2'
     $pacote = 'DocManager-Windows-x64.zip'
-    $sha256 = 'DCFAAF5B5556258F87DB5C3C54615C1933B57484F76E036BB099B0DCDEEA7EBC'
+    $sha256 = 'D8F473CC69CA6726D8C924B7768859F226AD817C0287280050520AF08C089A64'
     $url = "https://github.com/carloscurbani-prog/doc-manager/releases/download/v$versao/$pacote"
 
     $raiz = [IO.Directory]::CreateDirectory((Join-Path $env:LOCALAPPDATA 'DocManager')).FullName

@@ -46,7 +46,8 @@ public final class DocManagerApp extends Application {
     private final VBox form = new VBox(18);
     private final PauseTransition reviewDelay = new PauseTransition(Duration.millis(300));
     private final SimpleBooleanProperty canGenerate = new SimpleBooleanProperty();
-    private final VariablePanel variables = new VariablePanel(this::scheduleReview, this::insertMarker);
+    private final VariablePanel variables = new VariablePanel(this::scheduleReview,
+            marker -> addToFilename(marker, true), marker -> addToFilename(marker, false));
     private Stage stage;
     private Task<DocumentBatch.Result> activeTask;
     private Task<Review> reviewTask;
@@ -190,7 +191,7 @@ public final class DocManagerApp extends Application {
         review = Review.EMPTY;
         updateFilename();
         boolean hasPaths = !workbook.getText().isBlank() || !template.getText().isBlank();
-        variables.show(List.of(), false, false, hasPaths ? "Lendo os arquivos…"
+        variables.show(List.of(), null, false, hasPaths ? "Lendo os arquivos…"
                 : "Selecione uma planilha e um modelo para conferir as variáveis.", "neutral", false);
         if (hasPaths) {
             reviewDelay.playFromStart();
@@ -270,14 +271,16 @@ public final class DocManagerApp extends Application {
     private void showReview(Review result) {
         reviewTask = null;
         review = result;
-        variables.show(review.rows(), review.sheet() != null, review.wordExtension() != null,
+        variables.show(review.rows(), review.sheet(), review.wordExtension() != null,
                 review.feedback(), review.tone(), true);
         updateFilename();
     }
 
-    private void insertMarker(String marker) {
-        filenamePattern.replaceSelection(marker);
+    private void addToFilename(String marker, boolean atStart) {
+        int position = atStart ? 0 : DocumentBatch.Filename.endOfStem(filenamePattern.getText().stripTrailing());
+        filenamePattern.insertText(position, marker);
         filenamePattern.requestFocus();
+        filenamePattern.positionCaret(position + marker.length());
     }
 
     private void updateFilename() {

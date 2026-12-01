@@ -52,9 +52,17 @@ final class DocumentBatch {
     record Template(byte[] contents, String extension, List<Markers.Match> body, List<Markers.Match> outside) {}
 
     record Filename(String pattern, List<Markers.Match> matches) {
+        private static final Pattern EXTENSION = Pattern.compile("(?i)\\.(docx?|pdf)$");
+
         static Filename parse(String text) {
-            String pattern = text.strip().replaceFirst("(?i)\\.(docx?|pdf)$", "");
+            String trimmed = text.strip();
+            String pattern = trimmed.substring(0, endOfStem(trimmed));
             return new Filename(pattern, Markers.findIn(pattern));
+        }
+
+        static int endOfStem(String pattern) {
+            var extension = EXTENSION.matcher(pattern);
+            return extension.find() ? extension.start() : pattern.length();
         }
 
         String problem(ExcelRows.Sheet sheet) {

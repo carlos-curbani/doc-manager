@@ -1,9 +1,9 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 
-set "DM_VERSION=0.4.1"
+set "DM_VERSION=0.4.2"
 set "DM_URL=https://github.com/carloscurbani-prog/doc-manager/releases/download/v%DM_VERSION%/DocManager-Windows-x64.zip"
-set "DM_SHA256=dcfaaf5b5556258f87db5c3c54615c1933b57484f76e036bb099b0dcdeea7ebc"
+set "DM_SHA256=d8f473cc69ca6726d8c924b7768859f226ad817c0287280050520af08c089a64"
 set "DM_OWN_WORK="
 if not defined LOCALAPPDATA exit /b 1
 for %%D in ("%LOCALAPPDATA%\DocManager") do set "DM_ROOT=%%~fD"

@@ -47,6 +47,7 @@ No Word, o texto `O funcionário [nome-funcionario] da empresa solicita...` fica
 - [x] Adicionar `.xlsx` para planilhas e `.docx` para modelos e saídas Word.
 - [x] Usar `dd/mm/aaaa` para a data padrão do Excel e respeitar os formatos personalizados.
 - [x] Publicar o ZIP portátil no GitHub Releases e documentar os comandos para baixar, extrair e abrir o aplicativo.
+- [x] Mostrar a quantidade de registros lidos e oferecer ações para copiar ou inserir a variável no começo ou no final do nome.
 - [ ] Conferir a diagramação com o modelo Word de uso real quando ele estiver disponível.
 
 ## Validação da versão 0.1.0
