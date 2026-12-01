@@ -10,13 +10,29 @@ No Windows x64, cole este comando no PowerShell.
 irm https://raw.githubusercontent.com/carloscurbani-prog/doc-manager/v0.4.1/executar.ps1 | iex
 ```
 
-Para rodar a mesma versão pelo CMD, use este comando.
+Se você estiver no CMD e tiver o Windows PowerShell, pode rodar a mesma versão com este comando.
 
 ```cmd
 powershell -NoProfile -Command "irm https://raw.githubusercontent.com/carloscurbani-prog/doc-manager/v0.4.1/executar.ps1 | iex"
 ```
 
 Na primeira execução, o comando baixa o ZIP da versão 0.4.1, verifica o SHA-256 e extrai o aplicativo em `%LOCALAPPDATA%\DocManager\0.4.1`. Nas próximas execuções, usa a cópia já extraída. O comando abre o aplicativo na sua conta do Windows, sem precisar de administrador.
+
+## Como abrir o CMD ou o PowerShell
+
+1. Pressione **Win + R** para abrir a janela **Executar**.
+2. Digite `cmd` para abrir o Prompt de Comando, ou `powershell` para abrir o Windows PowerShell. Para abrir o PowerShell 7, se estiver instalado, digite `pwsh`.
+3. Pressione **Enter**. Cole o comando na janela que abrir e pressione **Enter** novamente.
+
+## Abrir pelo CMD sem PowerShell
+
+Se o PowerShell estiver indisponível, cole esta linha no **CMD**.
+
+```cmd
+curl.exe -fsSL "https://github.com/carloscurbani-prog/doc-manager/releases/download/v0.4.1/executar.cmd" -o "%TEMP%\DocManager-0.4.1.cmd" && call "%TEMP%\DocManager-0.4.1.cmd"
+```
+
+O comando usa `curl.exe`, `certutil.exe` e `tar.exe` para baixar, verificar e extrair o ZIP. Se o Windows não tiver esses utilitários, siga os passos de download manual abaixo.
 
 ## Baixar a versão portátil
 
