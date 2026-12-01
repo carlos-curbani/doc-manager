@@ -1,5 +1,6 @@
 package br.com.curbanisoftware.docmanager;
 
+import org.apache.poi.ss.usermodel.BuiltinFormats;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.DataFormatter;
@@ -9,6 +10,7 @@ import org.apache.poi.ss.util.CellAddress;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -19,6 +21,10 @@ import java.util.Map;
 import java.util.Set;
 
 final class ExcelRows {
+    private static final Locale BRAZILIAN_PORTUGUESE = Locale.forLanguageTag("pt-BR");
+    private static final int EXCEL_SHORT_DATE = 14;
+    private static final DateTimeFormatter SHORT_DATE = DateTimeFormatter.ofPattern("dd/MM/uuuu", BRAZILIAN_PORTUGUESE);
+
     record Header(String name, String key, int column) {}
     record Sheet(List<Header> headers, List<Entry> entries, String dataError) {
         String dataProblem() {
@@ -53,7 +59,7 @@ final class ExcelRows {
         if (workbook.getNumberOfSheets() == 0) {
             throw new IOException("A planilha precisa ter pelo menos uma aba.");
         }
-        var formatter = new DataFormatter(Locale.forLanguageTag("pt-BR"));
+        var formatter = new DataFormatter(BRAZILIAN_PORTUGUESE);
         formatter.setUseCachedValuesForFormulaCells(true);
         var sheet = workbook.getSheetAt(0);
         var header = sheet.getRow(0);
@@ -126,6 +132,17 @@ final class ExcelRows {
         }
         if (type == CellType.ERROR) {
             throw new IOException("Corrija o erro na célula " + cell.getAddress() + " da primeira aba.");
+        }
+        if (type == CellType.NUMERIC) {
+            var style = cell.getCellStyle();
+            // Excel localizes its built-in short date, but POI resolves it to m/d/yy.
+            if (style.getDataFormat() == EXCEL_SHORT_DATE
+                    && BuiltinFormats.getBuiltinFormat(EXCEL_SHORT_DATE).equals(style.getDataFormatString())) {
+                var date = cell.getLocalDateTimeCellValue();
+                if (date != null) {
+                    return SHORT_DATE.format(date);
+                }
+            }
         }
         return formatter.formatCellValue(cell);
     }

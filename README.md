@@ -29,6 +29,8 @@ O painel **Variáveis** mostra a coluna do Excel, o total de ocorrências no Wor
 
 O aplicativo utiliza os valores salvos de fórmulas. Recalcule e salve a planilha no Excel ou no LibreOffice quando alterar as fórmulas. Em modelos `.docx`, a substituição também funciona em cabeçalhos e rodapés. Nos arquivos `.doc` do Word 97–2003, use os marcadores no corpo do documento.
 
+Datas com o formato padrão do Excel saem como `dd/mm/aaaa`, por exemplo `01/01/2026`. Para definir outro formato, personalize a célula no Excel. Datas armazenadas como texto são copiadas como estão.
+
 ## Desenvolver e empacotar
 
 Use o JDK 25 para Windows x64 e aponte `JAVA_HOME` para a pasta do JDK. O Maven Wrapper baixa o Maven e as dependências na primeira execução.

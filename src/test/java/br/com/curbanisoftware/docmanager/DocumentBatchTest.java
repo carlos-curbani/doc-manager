@@ -3,15 +3,19 @@ package br.com.curbanisoftware.docmanager;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.hwpf.HWPFDocument;
 import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.wp.usermodel.HeaderFooterType;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.apache.poi.xwpf.usermodel.XWPFDocument;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -208,6 +212,52 @@ class DocumentBatchTest {
             assertTrue(replacement.isItalic());
             assertEquals("Produção", word.getTables().getFirst().getRow(0).getCell(0).getText());
             assertTrue(word.getHeaderList().getFirst().getText().contains("Setor Produção"));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void writesExcelDatesWithTheBrazilianDefaultAndPreservesExplicitFormats(boolean xlsx) throws IOException {
+        Path workbook = directory.resolve(xlsx ? "datas.xlsx" : "datas.xls");
+        Path template = directory.resolve("modelo.docx");
+        Path output = Files.createDirectory(directory.resolve("resultado"));
+        try (Workbook excel = xlsx ? new XSSFWorkbook() : new HSSFWorkbook();
+             var stream = Files.newOutputStream(workbook)) {
+            if (excel instanceof XSSFWorkbook modern) {
+                modern.getCTWorkbook().getWorkbookPr().setDate1904(true);
+            }
+            var sheet = excel.createSheet();
+            strings(sheet.createRow(0), "data", "data-formula", "data-personalizada", "data-texto");
+            var row = sheet.createRow(1);
+            var shortDate = excel.createCellStyle();
+            shortDate.setDataFormat((short) 14);
+            var date = row.createCell(0);
+            date.setCellStyle(shortDate);
+            date.setCellValue(LocalDate.of(2026, 1, 1));
+            var formula = row.createCell(1);
+            formula.setCellStyle(shortDate);
+            formula.setCellFormula("A2+33");
+            excel.getCreationHelper().createFormulaEvaluator().evaluateFormulaCell(formula);
+            var customStyle = excel.createCellStyle();
+            customStyle.setDataFormat(excel.createDataFormat().getFormat("d/m/yy"));
+            var customDate = row.createCell(2);
+            customDate.setCellStyle(customStyle);
+            customDate.setCellValue(LocalDate.of(2026, 1, 1));
+            row.createCell(3).setCellValue("01/01/2026");
+            excel.write(stream);
+        }
+        try (var word = new XWPFDocument(); var stream = Files.newOutputStream(template)) {
+            word.createParagraph().createRun().setText("[data] | [data-formula] | [data-personalizada] | [data-texto]");
+            word.write(stream);
+        }
+
+        var result = new DocumentBatch().generate(new DocumentBatch.Request(
+                workbook, template, output, "registro-[data]", DocumentBatch.Format.WORD), (done, total) -> {});
+        assertEquals(1, result.written());
+        assertTrue(result.failures().isEmpty());
+        try (var stream = Files.newInputStream(output.resolve("registro-01-01-2026.docx"));
+             var word = new XWPFDocument(stream)) {
+            assertEquals("01/01/2026 | 03/02/2026 | 1/1/26 | 01/01/2026", word.getParagraphArray(0).getText());
         }
     }
 
