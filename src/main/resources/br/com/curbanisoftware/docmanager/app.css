@@ -1,0 +1,146 @@
+.root {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-background-color: #f5f7fa;
+    -fx-focus-color: #197767;
+    -fx-faint-focus-color: #19776720;
+}
+
+.header {
+    -fx-background-color: #132c3b;
+    -fx-padding: 23 30 24 30;
+}
+
+.app-title {
+    -fx-font-size: 32px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #ffffff;
+}
+
+.app-subtitle {
+    -fx-font-size: 14px;
+    -fx-text-fill: #c7d8e1;
+}
+
+.form {
+    -fx-padding: 22 30 20 30;
+}
+
+.form-scroll, .form-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+
+.field-label {
+    -fx-font-weight: bold;
+    -fx-text-fill: #172c39;
+}
+
+.variables-panel {
+    -fx-background-color: #ffffff;
+    -fx-padding: 18 22 18 22;
+    -fx-border-color: #dce4ea;
+    -fx-border-width: 0 0 0 1;
+}
+
+.panel-title {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #172c39;
+}
+
+.variables-panel .table-view {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #dce4ea;
+    -fx-table-cell-border-color: transparent;
+}
+
+.variables-panel .column-header, .variables-panel .filler {
+    -fx-background-color: #edf2f5;
+    -fx-size: 33px;
+}
+
+.variables-panel .column-header .label {
+    -fx-alignment: center-left;
+    -fx-padding: 0 5 0 9;
+    -fx-text-fill: #172c39;
+}
+
+.variables-panel .table-cell {
+    -fx-alignment: center-left;
+    -fx-padding: 0 5 0 9;
+}
+
+.variables-panel .table-row-cell:filled:selected {
+    -fx-background: #d7eee8;
+    -fx-background-color: #d7eee8;
+    -fx-text-background-color: #123e35;
+}
+
+.help, .status {
+    -fx-text-fill: #485b6a;
+}
+
+.text-field, .button, .format-picker {
+    -fx-background-color: #ffffff;
+    -fx-background-radius: 6;
+    -fx-border-color: #c8d2da;
+    -fx-border-radius: 6;
+    -fx-padding: 8 11 8 11;
+    -fx-text-fill: #172c39;
+}
+
+.format-picker {
+    -fx-padding: 0 3 0 0;
+    -fx-pref-height: 36;
+}
+
+.text-field {
+    -fx-prompt-text-fill: #5f7281;
+}
+
+.button {
+    -fx-cursor: hand;
+    -fx-font-weight: bold;
+}
+
+.button:hover {
+    -fx-background-color: #ecf2f5;
+}
+
+.text-field:focused, .button:focused, .format-picker:focused {
+    -fx-border-color: #197767;
+    -fx-effect: dropshadow(gaussian, #19776745, 5, 0.5, 0, 0);
+}
+
+.button.primary {
+    -fx-background-color: #126959;
+    -fx-border-color: #126959;
+    -fx-padding: 9 16 9 16;
+    -fx-text-fill: #ffffff;
+}
+
+.button.primary:hover {
+    -fx-background-color: #0e5146;
+}
+
+.footer {
+    -fx-background-color: #ffffff;
+    -fx-border-width: 1 0 0 0;
+    -fx-border-color: #dce4ea;
+    -fx-padding: 15 30 18 30;
+}
+
+.progress-bar > .bar {
+    -fx-background-color: #197767;
+}
+
+.status.success {
+    -fx-text-fill: #126959;
+    -fx-font-weight: bold;
+}
+
+.status.error {
+    -fx-text-fill: #a12b22;
+    -fx-font-weight: bold;
+}

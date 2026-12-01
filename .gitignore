@@ -1,0 +1,18 @@
+# Compilação, testes e arquivos de saída
+/target/
+/dist/
+/out/
+/output/
+
+# ZIP e pastas da distribuição portátil
+/DocManager-Windows-*.zip
+/DocManager-Windows-*/
+/DocManager/
+/DocManager.exe
+/libreoffice/
+/runtime/
+
+# Metadados de IDE
+/.idea/
+/.vscode/
+*.iml

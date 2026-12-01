@@ -1,0 +1,42 @@
+# Doc Manager
+
+Aplicativo JavaFX para Windows que preenche modelos Word `.doc` ou `.docx` com dados de planilhas `.xls` ou `.xlsx`.
+
+## Executar a versão portátil
+
+1. Extraia todo o conteúdo de `target\DocManager-Windows-x64.zip`.
+2. Abra a pasta `DocManager` extraída e execute `DocManager.exe`.
+3. Selecione a planilha, o modelo Word e a pasta de destino.
+4. Confira as correspondências no painel **Variáveis**.
+5. Digite o padrão de nome, escolha **Word** ou **PDF** em **Formato de saída** e use **Gerar documentos**. A saída Word usa a extensão do modelo.
+
+O pacote inclui o Java e o LibreOffice usado para exportar PDF. Mantenha a estrutura da pasta extraída. Os dois formatos são gerados localmente, sem instalação.
+
+## Preparar a planilha e o modelo
+
+Na primeira aba da planilha, comece os cabeçalhos em A1. Cada cabeçalho é o nome de uma variável, como `nome-funcionario`. Preencha uma linha por documento a partir da linha 2.
+
+| nome-funcionario | setor |
+| --- | --- |
+| joão da silva | Produção |
+| Ana Souza | Compras |
+
+Use `[nome-funcionario]` e `[setor]` nos parágrafos ou nas tabelas do corpo do modelo Word. O padrão `escala5por2-[nome-funcionario]` produz arquivos como `escala5por2-joão da silva.doc`. Se o nome já existir na pasta, a cópia recebe um sufixo como ` (2)`.
+
+Formate o marcador no Word como deseja que o valor inserido apareça. O texto inserido herda a fonte, o tamanho e o estilo do primeiro caractere do marcador. Para manter a fonte no PDF, ela precisa estar disponível no computador que gera o arquivo.
+
+O painel **Variáveis** mostra a coluna do Excel, o total de ocorrências no Word e a situação de cada variável. Uma variável **Só no Excel** pode ser usada no nome do arquivo. Selecione-a na tabela e clique em **Inserir no nome**. A prévia usa a primeira linha preenchida da planilha. Use **Atualizar** se editar os arquivos enquanto o aplicativo estiver aberto.
+
+O aplicativo utiliza os valores salvos de fórmulas. Recalcule e salve a planilha no Excel ou no LibreOffice quando alterar as fórmulas. Em modelos `.docx`, a substituição também funciona em cabeçalhos e rodapés. Nos arquivos `.doc` do Word 97–2003, use os marcadores no corpo do documento.
+
+## Desenvolver e empacotar
+
+Use o JDK 25 para Windows x64 e aponte `JAVA_HOME` para a pasta do JDK. O Maven Wrapper baixa o Maven e as dependências na primeira execução.
+
+```powershell
+.\mvnw.cmd test
+.\mvnw.cmd javafx:run
+powershell -NoProfile -ExecutionPolicy Bypass -File .\empacotar-portavel.ps1
+```
+
+O script gera `target\DocManager-Windows-x64.zip` usando o `jpackage`. Ele copia a distribuição x64 do LibreOffice de `C:\Program Files\LibreOffice`. Se ela estiver em outro caminho, passe `-LibreOfficeHome 'C:\caminho\LibreOffice'`. Para testar PDF no modo de desenvolvimento, a variável `DOC_MANAGER_LIBREOFFICE` aponta para esse mesmo diretório.
