@@ -46,7 +46,7 @@ No Word, o texto `O funcionário [nome-funcionario] da empresa solicita...` fica
 - [x] Conferir a fonte, o tamanho e o estilo do texto inserido em um modelo com formatação mista.
 - [x] Adicionar `.xlsx` para planilhas e `.docx` para modelos e saídas Word.
 - [x] Usar `dd/mm/aaaa` para a data padrão do Excel e respeitar os formatos personalizados.
-- [ ] Publicar o ZIP portátil no GitHub Releases e preparar um comando de PowerShell para baixar, extrair e abrir o aplicativo com autenticação no repositório privado.
+- [x] Publicar o ZIP portátil no GitHub Releases e documentar os comandos para baixar, extrair e abrir o aplicativo.
 - [ ] Conferir a diagramação com o modelo Word de uso real quando ele estiver disponível.
 
 ## Validação da versão 0.1.0

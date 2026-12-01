@@ -2,9 +2,25 @@
 
 Aplicativo JavaFX para Windows que preenche modelos Word `.doc` ou `.docx` com dados de planilhas `.xls` ou `.xlsx`.
 
-## Executar a versão portátil
+## Abrir pelo PowerShell
 
-1. Extraia todo o conteúdo de `target\DocManager-Windows-x64.zip`.
+No Windows x64, cole este comando no PowerShell.
+
+```powershell
+irm https://raw.githubusercontent.com/carloscurbani-prog/doc-manager/v0.4.1/executar.ps1 | iex
+```
+
+Para rodar a mesma versão pelo CMD, use este comando.
+
+```cmd
+powershell -NoProfile -Command "irm https://raw.githubusercontent.com/carloscurbani-prog/doc-manager/v0.4.1/executar.ps1 | iex"
+```
+
+Na primeira execução, o comando baixa o ZIP da versão 0.4.1, verifica o SHA-256 e extrai o aplicativo em `%LOCALAPPDATA%\DocManager\0.4.1`. Nas próximas execuções, usa a cópia já extraída. O comando abre o aplicativo na sua conta do Windows, sem precisar de administrador.
+
+## Baixar a versão portátil
+
+1. Baixe o [ZIP portátil para Windows x64](https://github.com/carloscurbani-prog/doc-manager/releases/download/v0.4.1/DocManager-Windows-x64.zip) e extraia todo o conteúdo.
 2. Abra a pasta `DocManager` extraída e execute `DocManager.exe`.
 3. Selecione a planilha, o modelo Word e a pasta de destino.
 4. Confira as correspondências no painel **Variáveis**.
