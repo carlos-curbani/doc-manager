@@ -2,7 +2,7 @@
 setlocal EnableExtensions DisableDelayedExpansion
 
 set "DM_VERSION=0.5.0"
-set "DM_URL=https://github.com/carloscurbani-prog/doc-manager/releases/download/v%DM_VERSION%/DocManager-Windows-x64.zip"
+set "DM_URL=https://github.com/carlos-curbani/doc-manager/releases/download/v%DM_VERSION%/DocManager-Windows-x64.zip"
 set "DM_SHA256=7bd6cf7926531d486a97c119df33d2464c335498f3b91735a59ec07d93e894f1"
 set "DM_OWN_WORK="
 if not defined LOCALAPPDATA exit /b 1

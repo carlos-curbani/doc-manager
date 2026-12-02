@@ -5,7 +5,7 @@
     $versao = '0.5.0'
     $pacote = 'DocManager-Windows-x64.zip'
     $sha256 = '7BD6CF7926531D486A97C119DF33D2464C335498F3B91735A59EC07D93E894F1'
-    $url = "https://github.com/carloscurbani-prog/doc-manager/releases/download/v$versao/$pacote"
+    $url = "https://github.com/carlos-curbani/doc-manager/releases/download/v$versao/$pacote"
 
     $raiz = [IO.Directory]::CreateDirectory((Join-Path $env:LOCALAPPDATA 'DocManager')).FullName
     $destino = Join-Path $raiz $versao
