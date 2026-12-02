@@ -13,6 +13,8 @@ import javafx.scene.control.ChoiceBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ProgressBar;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
@@ -48,14 +50,21 @@ public final class DocManagerApp extends Application {
     private final SimpleBooleanProperty canGenerate = new SimpleBooleanProperty();
     private final VariablePanel variables = new VariablePanel(this::scheduleReview,
             marker -> addToFilename(marker, true), marker -> addToFilename(marker, false));
+    private final BatchPreviewPane batchPreview = new BatchPreviewPane();
+    private final Tab previewTab = new Tab("Prévia do lote", batchPreview);
+    private final TabPane tabs = new TabPane();
     private Stage stage;
     private Task<DocumentBatch.Result> activeTask;
     private Task<Review> reviewTask;
     private Review review = Review.EMPTY;
 
-    private record Review(ExcelRows.Sheet sheet, String wordExtension, List<VariableCheck.Variable> rows,
+    private record Review(ExcelRows.Sheet sheet, DocumentBatch.Template model, List<VariableCheck.Variable> rows,
                           String feedback, String tone, boolean compatible) {
         private static final Review EMPTY = new Review(null, null, List.of(), "", "neutral", false);
+
+        String wordExtension() {
+            return model == null ? null : model.extension();
+        }
     }
 
     @Override
@@ -85,14 +94,30 @@ public final class DocManagerApp extends Application {
         progress.managedProperty().bind(progress.visibleProperty());
         var actions = new HBox(10, openOutput, generate);
         actions.setAlignment(Pos.CENTER_RIGHT);
-        var footer = new VBox(12, progress, status, actions);
+        var selected = batchPreview.selectedCountProperty();
+        var records = batchPreview.recordCountProperty();
+        var batchCount = label("", "help");
+        batchCount.textProperty().bind(Bindings.createStringBinding(
+                () -> selected.get() + " de " + records.get() + (records.get() == 1 ? " registro selecionado"
+                        : " registros selecionados"), selected, records));
+        batchCount.visibleProperty().bind(previewTab.selectedProperty().and(records.greaterThan(0)));
+        batchCount.managedProperty().bind(batchCount.visibleProperty());
+        HBox.setHgrow(actions, Priority.ALWAYS);
+        var footerRow = new HBox(10, batchCount, actions);
+        footerRow.setAlignment(Pos.CENTER_LEFT);
+        var footer = new VBox(12, progress, status, footerRow);
         footer.getStyleClass().add("footer");
 
         generate.getStyleClass().add("primary");
         generate.setDefaultButton(true);
+        generate.textProperty().bind(Bindings.createStringBinding(() -> switch (selected.get()) {
+            case 0 -> "Gerar documentos";
+            case 1 -> "Gerar 1 documento";
+            default -> "Gerar " + selected.get() + " documentos";
+        }, selected));
         generate.disableProperty().bind(Bindings.createBooleanBinding(
-                () -> form.isDisabled() || output.getText().isBlank() || !canGenerate.get(),
-                form.disabledProperty(), output.textProperty(), canGenerate));
+                () -> tabs.isDisabled() || output.getText().isBlank() || !canGenerate.get() || selected.get() == 0,
+                tabs.disabledProperty(), output.textProperty(), canGenerate, selected));
         generate.setOnAction(event -> startGeneration());
         openOutput.setDisable(true);
 
@@ -100,6 +125,7 @@ public final class DocManagerApp extends Application {
         template.textProperty().addListener((observable, before, after) -> scheduleReview());
         filenamePattern.textProperty().addListener((observable, before, after) -> updateFilename());
         outputFormat.valueProperty().addListener((observable, before, after) -> updateFilename());
+        output.textProperty().addListener((observable, before, after) -> updateFilename());
         reviewDelay.setOnFinished(event -> reviewFiles());
         scheduleReview();
 
@@ -112,11 +138,15 @@ public final class DocManagerApp extends Application {
         var workspace = new HBox(formScroll, variables);
         HBox.setHgrow(formScroll, Priority.ALWAYS);
         HBox.setHgrow(variables, Priority.ALWAYS);
-        var scene = new Scene(new BorderPane(workspace, header, null, footer, null), 970, 565);
+        tabs.getTabs().addAll(new Tab("Configuração", workspace), previewTab);
+        tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
+        previewTab.selectedProperty().addListener((observation, previous, selectedTab) ->
+                batchPreview.setActive(selectedTab && activeTask == null));
+        var scene = new Scene(new BorderPane(tabs, header, null, footer, null), 970, 612);
         scene.getStylesheets().add(Objects.requireNonNull(getClass().getResource("app.css")).toExternalForm());
         stage.setTitle("Doc Manager");
         stage.setMinWidth(770);
-        stage.setMinHeight(500);
+        stage.setMinHeight(535);
         stage.setScene(scene);
         stage.setOnCloseRequest(event -> {
             if (activeTask != null) {
@@ -124,6 +154,15 @@ public final class DocManagerApp extends Application {
             }
         });
         stage.show();
+    }
+
+    @Override
+    public void stop() {
+        batchPreview.setActive(false);
+        reviewDelay.stop();
+        if (reviewTask != null) {
+            reviewTask.cancel();
+        }
     }
 
     private VBox pathRow(String title, String prompt, TextField field, Runnable choose) {
@@ -191,6 +230,8 @@ public final class DocManagerApp extends Application {
         review = Review.EMPTY;
         updateFilename();
         boolean hasPaths = !workbook.getText().isBlank() || !template.getText().isBlank();
+        batchPreview.waiting(hasPaths ? "Lendo os arquivos…"
+                : "Selecione a planilha e o modelo Word em Configuração.");
         variables.show(List.of(), null, false, hasPaths ? "Lendo os arquivos…"
                 : "Selecione uma planilha e um modelo para conferir as variáveis.", "neutral", false);
         if (hasPaths) {
@@ -246,26 +287,25 @@ public final class DocManagerApp extends Application {
             }
         }
         var rows = VariableCheck.compare(sheet, model);
-        String extension = model == null ? null : model.extension();
         if (!errors.isEmpty()) {
-            return new Review(sheet, extension, rows, String.join("\n", errors), "error", false);
+            return new Review(sheet, model, rows, String.join("\n", errors), "error", false);
         }
         if (sheet == null || model == null) {
-            return new Review(sheet, extension, rows, sheet == null
+            return new Review(sheet, model, rows, sheet == null
                     ? "Selecione a planilha para comparar com o Word."
                     : "Selecione o modelo Word para comparar com a planilha.", "neutral", false);
         }
         String problem = VariableCheck.templateProblem(rows);
         if (problem != null) {
-            return new Review(sheet, extension, rows, problem, "error", false);
+            return new Review(sheet, model, rows, problem, "error", false);
         }
         String dataProblem = sheet.dataProblem();
         if (dataProblem != null) {
-            return new Review(sheet, extension, rows, dataProblem, "error", false);
+            return new Review(sheet, model, rows, dataProblem, "error", false);
         }
         String feedback = model.body().isEmpty() ? "O Word não tem marcadores. As variáveis estão disponíveis para o nome."
                 : "Todos os marcadores do Word têm correspondência.";
-        return new Review(sheet, extension, rows, feedback, "success", true);
+        return new Review(sheet, model, rows, feedback, "success", true);
     }
 
     private void showReview(Review result) {
@@ -273,6 +313,8 @@ public final class DocManagerApp extends Application {
         review = result;
         variables.show(review.rows(), review.sheet(), review.wordExtension() != null,
                 review.feedback(), review.tone(), true);
+        batchPreview.inputs(workbook.getText(), review.sheet(), review.compatible() ? review.model() : null,
+                review.compatible() ? "" : review.feedback());
         updateFilename();
     }
 
@@ -298,13 +340,28 @@ public final class DocManagerApp extends Application {
             filenameFeedback.setText("Exemplo de padrão · escala5por2-[nome-funcionario]");
         }
         canGenerate.set(review.compatible() && problem == null);
+        if (review.model() == null || problem != null) {
+            batchPreview.naming(null, null, null);
+        } else {
+            Path destination;
+            try {
+                destination = path(output.getText());
+            } catch (InvalidPathException error) {
+                destination = null;
+            }
+            batchPreview.naming(filename, outputFormat.getValue().extension(review.wordExtension()), destination);
+        }
     }
 
     private void startGeneration() {
         final DocumentBatch.Request request;
         try {
+            var selected = batchPreview.selectedLines();
+            var source = review.sheet();
+            var selection = previewTab.isSelected() || selected.size() != source.entries().size()
+                    ? new DocumentBatch.Selection(source, review.model(), selected) : null;
             request = new DocumentBatch.Request(path(workbook.getText()), path(template.getText()),
-                    path(output.getText()), filenamePattern.getText(), outputFormat.getValue());
+                    path(output.getText()), filenamePattern.getText(), outputFormat.getValue(), selection);
         } catch (InvalidPathException error) {
             setStatus("Verifique os caminhos da planilha, do modelo e da pasta de destino.", "error");
             return;
@@ -320,8 +377,8 @@ public final class DocManagerApp extends Application {
             }
         };
         activeTask = task;
-        form.setDisable(true);
-        variables.setDisable(true);
+        tabs.setDisable(true);
+        batchPreview.setActive(false);
         openOutput.setDisable(true);
         setStatus("Lendo a planilha e o modelo…", "neutral");
         task.messageProperty().addListener((observable, previous, message) -> status.setText(message));
@@ -350,8 +407,8 @@ public final class DocManagerApp extends Application {
         activeTask = null;
         progress.progressProperty().unbind();
         progress.setVisible(false);
-        form.setDisable(false);
-        variables.setDisable(false);
+        tabs.setDisable(false);
+        batchPreview.setActive(previewTab.isSelected());
     }
 
     private void showResult(DocumentBatch.Result result, Path folder) {

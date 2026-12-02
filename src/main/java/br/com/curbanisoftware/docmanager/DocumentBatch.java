@@ -8,12 +8,15 @@ import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.BiConsumer;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -46,7 +49,18 @@ final class DocumentBatch {
         }
     }
 
-    record Request(Path workbook, Path template, Path output, String filenamePattern, Format format) {}
+    record Request(Path workbook, Path template, Path output, String filenamePattern, Format format,
+                   Selection selection) {
+        Request(Path workbook, Path template, Path output, String filenamePattern, Format format) {
+            this(workbook, template, output, filenamePattern, format, null);
+        }
+    }
+
+    record Selection(ExcelRows.Sheet sheet, Template template, Set<Integer> lines) {
+        Selection {
+            lines = Set.copyOf(lines);
+        }
+    }
     record RowFailure(int line, String reason) {}
     record Result(int written, List<RowFailure> failures) {}
     record Template(byte[] contents, String extension, List<Markers.Match> body, List<Markers.Match> outside) {}
@@ -99,6 +113,7 @@ final class DocumentBatch {
             throw new IOException(dataProblem);
         }
         var template = readTemplate(request.template());
+        var entries = selectedEntries(sheet, template, request.selection());
         var filename = Filename.parse(request.filenamePattern());
         String templateProblem = VariableCheck.templateProblem(VariableCheck.compare(sheet, template));
         if (templateProblem != null) {
@@ -115,14 +130,14 @@ final class DocumentBatch {
         Path converter = request.format() == Format.PDF ? PdfExporter.executable() : null;
         String outputExtension = request.format().extension(template.extension());
         int groupSize = converter == null ? 1 : PdfExporter.BATCH_SIZE;
-        int total = sheet.entries().size();
+        int total = entries.size();
         progress.accept(0, total);
         Path work = Files.createTempDirectory(request.output(), ".doc-manager-").toAbsolutePath();
         try {
             for (int start = 0; start < total; start += groupSize) {
                 int end = Math.min(start + groupSize, total);
                 Map<ExcelRows.Entry, Path> documents = new LinkedHashMap<>();
-                for (var entry : sheet.entries().subList(start, end)) {
+                for (var entry : entries.subList(start, end)) {
                     Path doc = work.resolve("linha-" + entry.line() + template.extension());
                     try {
                         fillDocument(template, entry, doc);
@@ -167,6 +182,54 @@ final class DocumentBatch {
         }
         failures.sort(Comparator.comparingInt(RowFailure::line));
         return new Result(written, List.copyOf(failures));
+    }
+
+    private static List<ExcelRows.Entry> selectedEntries(ExcelRows.Sheet sheet, Template template, Selection selection)
+            throws IOException {
+        if (selection == null) {
+            return sheet.entries();
+        }
+        if (!sheet.equals(selection.sheet()) || !template.extension().equals(selection.template().extension())
+                || !Arrays.equals(template.contents(), selection.template().contents())) {
+            throw new IOException("A planilha ou o modelo mudou. Use Atualizar na aba Configuração e confira o lote.");
+        }
+        var entries = sheet.entries().stream().filter(entry -> selection.lines().contains(entry.line())).toList();
+        if (entries.size() != selection.lines().size()) {
+            throw new IOException("A seleção mudou. Confira as linhas marcadas na prévia.");
+        }
+        if (entries.isEmpty()) {
+            throw new IOException("Marque pelo menos uma linha na prévia para gerar.");
+        }
+        return entries;
+    }
+
+    static Map<Integer, String> plannedNames(List<ExcelRows.Entry> entries, Filename filename, String extension,
+                                             Path output, Set<Integer> selected) throws IOException {
+        Set<String> used = new HashSet<>();
+        if (output != null && Files.isDirectory(output)) {
+            try (var files = Files.list(output)) {
+                files.map(file -> nameKey(file.getFileName().toString())).forEach(used::add);
+            }
+        }
+        Map<String, Integer> nextSuffix = new HashMap<>();
+        Map<Integer, String> names = new HashMap<>();
+        for (var entry : entries) {
+            String stem = filename.stemFor(entry);
+            String key = nameKey(stem);
+            int suffix = nextSuffix.getOrDefault(key, 1);
+            String name = numberedFilename(stem, extension, suffix);
+            while (used.contains(nameKey(name))) {
+                name = numberedFilename(stem, extension, ++suffix);
+            }
+            names.put(entry.line(), name);
+            if (selected.contains(entry.line())) {
+                used.add(nameKey(name));
+                nextSuffix.put(key, suffix + 1);
+            } else {
+                nextSuffix.put(key, suffix);
+            }
+        }
+        return names;
     }
 
     static ExcelRows.Sheet readSheet(Path path) throws IOException {
@@ -223,7 +286,7 @@ final class DocumentBatch {
         return RESERVED_FILENAME.matcher(stem).matches() ? "_" + stem : stem;
     }
 
-    private static void fillDocument(Template template, ExcelRows.Entry entry, Path output) throws IOException {
+    static void fillDocument(Template template, ExcelRows.Entry entry, Path output) throws IOException {
         if (template.body().isEmpty()) {
             Files.write(output, template.contents());
             return;
@@ -252,11 +315,10 @@ final class DocumentBatch {
 
     private static void publish(Path staged, Path output, String stem, String extension, Map<String, Integer> nextSuffix)
             throws IOException {
-        String key = stem.toLowerCase(Locale.ROOT);
+        String key = nameKey(stem);
         for (int suffix = nextSuffix.getOrDefault(key, 1); ; suffix++) {
-            String base = suffix == 1 ? stem : stem + " (" + suffix + ")";
             try {
-                Files.move(staged, output.resolve(base + extension));
+                Files.move(staged, output.resolve(numberedFilename(stem, extension, suffix)));
                 nextSuffix.put(key, suffix + 1);
                 return;
             } catch (FileAlreadyExistsException duplicate) {
@@ -265,12 +327,20 @@ final class DocumentBatch {
         }
     }
 
+    private static String numberedFilename(String stem, String extension, int suffix) {
+        return (suffix == 1 ? stem : stem + " (" + suffix + ")") + extension;
+    }
+
+    private static String nameKey(String name) {
+        return name.toLowerCase(Locale.ROOT);
+    }
+
     private static RowFailure failure(int line, String reason, Exception error) {
         log("Falha ao gerar o documento da linha " + line, error);
         return new RowFailure(line, reason);
     }
 
-    private static void removeWorkDirectory(Path work) {
+    static void removeWorkDirectory(Path work) {
         List<Path> paths;
         try (var children = Files.walk(work)) {
             paths = children.sorted(Comparator.reverseOrder()).toList();

@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -258,6 +259,62 @@ class DocumentBatchTest {
         try (var stream = Files.newInputStream(output.resolve("registro-01-01-2026.docx"));
              var word = new XWPFDocument(stream)) {
             assertEquals("01/01/2026 | 03/02/2026 | 1/1/26 | 01/01/2026", word.getParagraphArray(0).getText());
+        }
+    }
+
+    @Test
+    void generatesOnlyMarkedRowsAndUsesTheNamesShownInThePreview() throws IOException {
+        Path workbook = directory.resolve("dados.xls");
+        Path template = directory.resolve("modelo.docx");
+        Path output = Files.createDirectory(directory.resolve("resultado"));
+        Files.writeString(output.resolve("escala-Ana.docx"), "arquivo existente");
+        try (var excel = new HSSFWorkbook(); var stream = Files.newOutputStream(workbook)) {
+            var sheet = excel.createSheet();
+            strings(sheet.createRow(0), "nome", "setor");
+            strings(sheet.createRow(1), "Ana", "Linha fora do lote");
+            sheet.createRow(2);
+            strings(sheet.createRow(3), "Ana", "Produção");
+            strings(sheet.createRow(4), "Ana", "Logística");
+            excel.write(stream);
+        }
+        try (var word = new XWPFDocument(); var stream = Files.newOutputStream(template)) {
+            word.createParagraph().createRun().setText("[nome] trabalha em [setor].");
+            word.write(stream);
+        }
+
+        var sheet = DocumentBatch.readSheet(workbook);
+        var model = DocumentBatch.readTemplate(template);
+        var lines = Set.of(4, 5);
+        var selection = new DocumentBatch.Selection(sheet, model, lines);
+        var names = DocumentBatch.plannedNames(sheet.entries(), DocumentBatch.Filename.parse("escala-[nome]"),
+                ".docx", output, lines);
+        assertEquals("escala-Ana (2).docx", names.get(4));
+        assertEquals("escala-Ana (3).docx", names.get(5));
+        var batch = new DocumentBatch();
+        var request = new DocumentBatch.Request(workbook, template, output, "escala-[nome]",
+                DocumentBatch.Format.WORD, selection);
+        var result = batch.generate(request, (done, total) -> assertEquals(2, total));
+        assertEquals(2, result.written());
+        assertTrue(result.failures().isEmpty());
+        assertEquals("arquivo existente", Files.readString(output.resolve("escala-Ana.docx")));
+        try (var stream = Files.newInputStream(output.resolve(names.get(4))); var word = new XWPFDocument(stream)) {
+            assertEquals("Ana trabalha em Produção.", word.getParagraphArray(0).getText());
+        }
+        try (var stream = Files.newInputStream(output.resolve(names.get(5))); var word = new XWPFDocument(stream)) {
+            assertEquals("Ana trabalha em Logística.", word.getParagraphArray(0).getText());
+        }
+
+        Path changed = directory.resolve("modelo-alterado.docx");
+        try (var word = new XWPFDocument(); var stream = Files.newOutputStream(changed)) {
+            word.createParagraph().createRun().setText("Novo modelo para [nome].");
+            word.write(stream);
+        }
+        var outdated = new DocumentBatch.Request(workbook, changed, output, "escala-[nome]",
+                DocumentBatch.Format.WORD, selection);
+        assertTrue(assertThrows(IOException.class, () -> batch.generate(outdated, (done, total) -> {}))
+                .getMessage().contains("Use Atualizar"));
+        try (var files = Files.list(output)) {
+            assertEquals(3, files.count());
         }
     }
 

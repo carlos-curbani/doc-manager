@@ -7,16 +7,16 @@ Aplicativo JavaFX para Windows que preenche modelos Word `.doc` ou `.docx` com d
 No Windows x64, cole este comando no PowerShell.
 
 ```powershell
-irm https://raw.githubusercontent.com/carloscurbani-prog/doc-manager/v0.4.2/executar.ps1 | iex
+irm https://raw.githubusercontent.com/carloscurbani-prog/doc-manager/v0.5.0/executar.ps1 | iex
 ```
 
 Se você estiver no CMD e tiver o Windows PowerShell, pode rodar a mesma versão com este comando.
 
 ```cmd
-powershell -NoProfile -Command "irm https://raw.githubusercontent.com/carloscurbani-prog/doc-manager/v0.4.2/executar.ps1 | iex"
+powershell -NoProfile -Command "irm https://raw.githubusercontent.com/carloscurbani-prog/doc-manager/v0.5.0/executar.ps1 | iex"
 ```
 
-Na primeira execução, o comando baixa o ZIP da versão 0.4.2, verifica o SHA-256 e extrai o aplicativo em `%LOCALAPPDATA%\DocManager\0.4.2`. Nas próximas execuções, usa a cópia já extraída. O comando abre o aplicativo na sua conta do Windows, sem precisar de administrador.
+Na primeira execução, o comando baixa o ZIP da versão 0.5.0, verifica o SHA-256 e extrai o aplicativo em `%LOCALAPPDATA%\DocManager\0.5.0`. Nas próximas execuções, usa a cópia já extraída. O comando abre o aplicativo na sua conta do Windows, sem precisar de administrador.
 
 ## Como abrir o CMD ou o PowerShell
 
@@ -29,18 +29,19 @@ Na primeira execução, o comando baixa o ZIP da versão 0.4.2, verifica o SHA-2
 Se o PowerShell estiver indisponível, cole esta linha no **CMD**.
 
 ```cmd
-curl.exe -fsSL "https://github.com/carloscurbani-prog/doc-manager/releases/download/v0.4.2/executar.cmd" -o "%TEMP%\DocManager-0.4.2.cmd" && call "%TEMP%\DocManager-0.4.2.cmd"
+curl.exe -fsSL "https://github.com/carloscurbani-prog/doc-manager/releases/download/v0.5.0/executar.cmd" -o "%TEMP%\DocManager-0.5.0.cmd" && call "%TEMP%\DocManager-0.5.0.cmd"
 ```
 
 O comando usa `curl.exe`, `certutil.exe` e `tar.exe` para baixar, verificar e extrair o ZIP. Se o Windows não tiver esses utilitários, siga os passos de download manual abaixo.
 
 ## Baixar a versão portátil
 
-1. Baixe o [ZIP portátil para Windows x64](https://github.com/carloscurbani-prog/doc-manager/releases/download/v0.4.2/DocManager-Windows-x64.zip) e extraia todo o conteúdo.
+1. Baixe o [ZIP portátil para Windows x64](https://github.com/carloscurbani-prog/doc-manager/releases/download/v0.5.0/DocManager-Windows-x64.zip) e extraia todo o conteúdo.
 2. Abra a pasta `DocManager` extraída e execute `DocManager.exe`.
 3. Selecione a planilha, o modelo Word e a pasta de destino.
 4. Confira as correspondências no painel **Variáveis**.
-5. Digite o padrão de nome, escolha **Word** ou **PDF** em **Formato de saída** e use **Gerar documentos**. A saída Word usa a extensão do modelo.
+5. Digite o padrão de nome e escolha **Word** ou **PDF** em **Formato de saída**. A saída Word usa a extensão do modelo.
+6. Em **Prévia do lote**, confira os documentos e marque as linhas que deseja gerar. O botão **Gerar** mostra quantos documentos serão criados.
 
 O pacote inclui o Java e o LibreOffice usado para exportar PDF. Mantenha a estrutura da pasta extraída. Os dois formatos são gerados localmente, sem instalação.
 
@@ -59,7 +60,9 @@ Formate o marcador no Word como deseja que o valor inserido apareça. O texto in
 
 O painel **Variáveis** mostra quantas variáveis e registros foram lidos na primeira aba do Excel, quantas ocorrências há no Word e a situação de cada variável. A contagem de registros exclui o cabeçalho e as linhas vazias.
 
-Selecione uma variável e use **Copiar**, **Adicionar no começo** ou **Adicionar no final**. As mesmas ações aparecem ao clicar na linha com o botão direito. Você pode usar no nome qualquer variável que tenha uma coluna no Excel, inclusive as marcadas como **Só no Excel**. A prévia usa a primeira linha preenchida da planilha. Use **Atualizar** se editar os arquivos enquanto o aplicativo estiver aberto.
+Selecione uma variável e use **Copiar**, **Adicionar no começo** ou **Adicionar no final**. As mesmas ações aparecem ao clicar na linha com o botão direito. Você pode usar no nome qualquer variável que tenha uma coluna no Excel, inclusive as marcadas como **Só no Excel**. O exemplo na aba **Configuração** usa a primeira linha preenchida. Use **Atualizar** se editar os arquivos enquanto o aplicativo estiver aberto.
+
+Na **Prévia do lote**, clicar numa linha abre o documento preenchido e a caixa da linha define se ela será gerada. A caixa do cabeçalho marca ou desmarca o lote inteiro. O nome previsto considera os arquivos já presentes na pasta de destino. Use **Ampliar** para ver a página maior.
 
 O aplicativo utiliza os valores salvos de fórmulas. Recalcule e salve a planilha no Excel ou no LibreOffice quando alterar as fórmulas. Em modelos `.docx`, a substituição também funciona em cabeçalhos e rodapés. Nos arquivos `.doc` do Word 97–2003, use os marcadores no corpo do documento.
 

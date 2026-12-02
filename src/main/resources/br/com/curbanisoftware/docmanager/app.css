@@ -22,6 +22,68 @@
     -fx-text-fill: #c7d8e1;
 }
 
+.tab-pane > .tab-header-area > .tab-header-background {
+    -fx-background-color: #ffffff;
+    -fx-border-color: #dce4ea;
+    -fx-border-width: 0 0 1 0;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab {
+    -fx-background-color: #ffffff;
+    -fx-border-width: 0 0 3 0;
+    -fx-border-color: transparent;
+    -fx-padding: 7 14 7 14;
+}
+
+.tab-pane > .tab-header-area > .headers-region > .tab:selected {
+    -fx-border-color: #126959;
+}
+
+.batch-preview {
+    -fx-padding: 0;
+    -fx-background-color: #ffffff;
+}
+
+.batch-preview > .split-pane-divider {
+    -fx-background-color: #dce4ea;
+    -fx-padding: 0 1 0 0;
+}
+
+.batch-list {
+    -fx-padding: 15 18 17 18;
+    -fx-background-color: #ffffff;
+}
+
+.batch-list .table-view {
+    -fx-border-color: #dce4ea;
+    -fx-background-color: #ffffff;
+}
+
+.batch-list .table-cell {
+    -fx-alignment: center-left;
+    -fx-padding: 0 7 0 7;
+}
+
+.batch-list .table-cell.check-box-table-cell {
+    -fx-alignment: center;
+}
+
+.batch-list .table-row-cell:filled:selected {
+    -fx-background: #d7eee8;
+    -fx-background-color: #d7eee8;
+    -fx-text-background-color: #123e35;
+}
+
+.preview-toolbar {
+    -fx-background-color: #ffffff;
+    -fx-padding: 10 12 10 12;
+}
+
+.preview-page, .preview-page > .viewport {
+    -fx-background-color: #edf2f5;
+    -fx-padding: 0;
+}
+
 .form {
     -fx-padding: 22 30 20 30;
 }

@@ -11,7 +11,8 @@ Criar um aplicativo JavaFX para Windows que preenche modelos Word `.doc` ou `.do
 3. Selecionar a pasta de destino.
 4. Digitar um padrão de nome, como `escala5por2-[nome-funcionario]`.
 5. Conferir os cabeçalhos do Excel e as ocorrências dos marcadores no Word.
-6. Escolher a saída em Word ou PDF, gerar os documentos e consultar o resultado na tela. A saída Word segue a extensão do modelo.
+6. Escolher a saída em Word ou PDF e conferir os documentos e as linhas marcadas na aba Prévia do lote.
+7. Gerar os documentos e consultar o resultado na tela. A saída Word segue a extensão do modelo.
 
 ## Como preparar os dados
 
@@ -49,6 +50,16 @@ No Word, o texto `O funcionário [nome-funcionario] da empresa solicita...` fica
 - [x] Publicar o ZIP portátil no GitHub Releases e documentar os comandos para baixar, extrair e abrir o aplicativo.
 - [x] Mostrar a quantidade de registros lidos e oferecer ações para copiar ou inserir a variável no começo ou no final do nome.
 - [ ] Conferir a diagramação com o modelo Word de uso real quando ele estiver disponível.
+
+## Roadmap proposto
+
+Prioridade sugerida para as próximas versões.
+
+- [x] **Prévia e seleção do lote.** Mostrar a linha de origem e o nome previsto de cada arquivo. Permitir marcar quais registros serão gerados e abrir uma amostra preenchida para conferir o conteúdo e a diagramação.
+- [ ] **Escolha da aba do Excel.** Selecionar a aba antes de ler os cabeçalhos e calcular os totais. Uma planilha pode reunir dados de vários setores ou meses.
+- [ ] **Configurações salvas.** Reutilizar o modelo, a pasta de destino, o formato de saída e o padrão de nome em trabalhos recorrentes, como `Escala 5x2`.
+- [ ] **Word e PDF no mesmo lote.** Gerar as duas versões para cada registro usando o mesmo nome base.
+- [ ] **Relatório do lote.** Mostrar a linha, o arquivo e o resultado de cada registro. Permitir exportar o relatório e repetir a geração das linhas com falha.
 
 ## Validação da versão 0.1.0
 
