@@ -7,13 +7,13 @@ Aplicativo JavaFX para Windows que preenche modelos Word `.doc` ou `.docx` com d
 No Windows x64, cole este comando no PowerShell.
 
 ```powershell
-irm https://raw.githubusercontent.com/carloscurbani-prog/doc-manager/v0.5.0/executar.ps1 | iex
+irm https://raw.githubusercontent.com/carlos-curbani/doc-manager/0b36d8edd3cfe24b23de7c1af818c1c8d733d412/executar.ps1 | iex
 ```
 
 Se você estiver no CMD e tiver o Windows PowerShell, pode rodar a mesma versão com este comando.
 
 ```cmd
-powershell -NoProfile -Command "irm https://raw.githubusercontent.com/carloscurbani-prog/doc-manager/v0.5.0/executar.ps1 | iex"
+powershell -NoProfile -Command "irm https://raw.githubusercontent.com/carlos-curbani/doc-manager/0b36d8edd3cfe24b23de7c1af818c1c8d733d412/executar.ps1 | iex"
 ```
 
 Na primeira execução, o comando baixa o ZIP da versão 0.5.0, verifica o SHA-256 e extrai o aplicativo em `%LOCALAPPDATA%\DocManager\0.5.0`. Nas próximas execuções, usa a cópia já extraída. O comando abre o aplicativo na sua conta do Windows, sem precisar de administrador.
@@ -29,14 +29,14 @@ Na primeira execução, o comando baixa o ZIP da versão 0.5.0, verifica o SHA-2
 Se o PowerShell estiver indisponível, cole esta linha no **CMD**.
 
 ```cmd
-curl.exe -fsSL "https://github.com/carloscurbani-prog/doc-manager/releases/download/v0.5.0/executar.cmd" -o "%TEMP%\DocManager-0.5.0.cmd" && call "%TEMP%\DocManager-0.5.0.cmd"
+curl.exe -fsSL "https://github.com/carlos-curbani/doc-manager/releases/download/v0.5.0/DocManager-0.5.0.cmd" -o "%TEMP%\DocManager-0.5.0.cmd" && call "%TEMP%\DocManager-0.5.0.cmd"
 ```
 
 O comando usa `curl.exe`, `certutil.exe` e `tar.exe` para baixar, verificar e extrair o ZIP. Se o Windows não tiver esses utilitários, siga os passos de download manual abaixo.
 
 ## Baixar a versão portátil
 
-1. Baixe o [ZIP portátil para Windows x64](https://github.com/carloscurbani-prog/doc-manager/releases/download/v0.5.0/DocManager-Windows-x64.zip) e extraia todo o conteúdo.
+1. Baixe o [ZIP portátil para Windows x64](https://github.com/carlos-curbani/doc-manager/releases/download/v0.5.0/DocManager-Windows-x64.zip) e extraia todo o conteúdo.
 2. Abra a pasta `DocManager` extraída e execute `DocManager.exe`.
 3. Selecione a planilha, o modelo Word e a pasta de destino.
 4. Confira as correspondências no painel **Variáveis**.
